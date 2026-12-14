@@ -71,11 +71,22 @@ export function Login({ onLogin }: { onLogin: (user: User) => void }) {
           />
         </label>
         <div className="demo-note">
-          管理員：admin@example.test
-          <br />
-          檢視者：viewer@example.test
-          <br />
-          請使用本機 .env 中對應帳號的密碼。
+          {window.location.hostname ===
+          "pulse-observatory-c9xx.onrender.com" ? (
+            <>
+              示範檢視者：viewer@example.test
+              <br />
+              示範密碼：PulseDemo-2026
+            </>
+          ) : (
+            <>
+              管理員：admin@example.test
+              <br />
+              檢視者：viewer@example.test
+              <br />
+              請使用本機 .env 中對應帳號的密碼。
+            </>
+          )}
         </div>
         {error && (
           <p className="error" role="alert">
