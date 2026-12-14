@@ -30,6 +30,7 @@ export function createApp(db: Database, options: AppOptions = {}) {
   const origin = options.origin || "http://127.0.0.1:5173";
   const dummy = hashPassword(randomBytes(24).toString("hex"));
   const stats = { requests: 0, errors: 0 };
+  if (process.env.RENDER === "true") app.set("trust proxy", 1);
   app.disable("x-powered-by");
   app.disable("etag");
   app.use(helmet());
@@ -225,6 +226,12 @@ export function createApp(db: Database, options: AppOptions = {}) {
     res.json({ role: user(req).role, user: user(req) }),
   );
   app.patch("/api/account", async (req, res) => {
+    if (process.env.PUBLIC_DEMO === "true" && user(req).id === "viewer")
+      return res.status(403).json({
+        error: "公開示範帳號的資料無法變更",
+        code: "FORBIDDEN",
+        requestId: res.locals.requestId,
+      });
     const input = z
       .object({
         name: z.string().trim().min(1).max(80),
