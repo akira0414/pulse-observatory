@@ -1,6 +1,17 @@
 # PULSE v2 — 系統監控與日誌分析面試作品
 
+> **[開啟線上儀表板 →](https://pulse-observatory-c9xx.onrender.com/)** · [GitHub Pages 展示頁](https://akira0414.github.io/pulse-observatory/)
+>
+> 使用展示頁上的共用檢視者帳密登入，在「搜尋日誌」輸入 `timeout` 即可試用。線上版使用 SQLite 模擬日誌。Render 免費服務閒置後會休眠，重啟後會重新載入示範資料。
+
 React / TypeScript、Express REST API、PostgreSQL / SQLite、Elasticsearch、獨立背景 worker。保留 Vuexy 風格與自製互動 SVG 圖表，加入個別帳號、常用搜尋 CRUD、分享網址、trace 詳情、篩選匯出及稽核。
+
+## 功能特色
+
+- 從儀表板查看事件量、延遲、錯誤率與服務分佈。
+- 依服務、區域、日誌等級和關鍵字篩選，並透過網址分享查詢條件。
+- 查看 trace 詳情、儲存常用搜尋，並透過背景任務產生 CSV。
+- 以管理員和檢視者角色區分操作權限，管理員可查看稽核紀錄。
 
 ## 本機啟動
 
