@@ -1,0 +1,76 @@
+services:
+  migrate:
+    build: .
+    environment:
+      DATABASE_URL: postgres://pulse:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/pulse
+    command: ["node", "server/migrate.ts"]
+    depends_on:
+      db: { condition: service_healthy }
+  seed:
+    build: .
+    profiles: [tools]
+    environment:
+      DATABASE_URL: postgres://pulse:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/pulse
+      LEGACY_SQLITE_PATH: /legacy/pulse.db
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Run npm run setup first}
+      VIEWER_PASSWORD: ${VIEWER_PASSWORD:?Run npm run setup first}
+    command: ["node", "scripts/compose-seed.ts"]
+    volumes: ["./.data/pulse.db:/legacy/pulse.db:ro"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+  app:
+    build: .
+    ports: ["127.0.0.1:3001:3001"]
+    environment:
+      HOST: 0.0.0.0
+      APP_ORIGIN: http://127.0.0.1:3001
+      DATABASE_URL: postgres://pulse:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/pulse
+      ELASTICSEARCH_URL: http://search:9200
+      DATA_DIR: /app/.data
+    volumes: ["exports:/app/.data"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      search: { condition: service_healthy }
+  worker:
+    build: .
+    command: ["node", "server/worker-entry.ts"]
+    environment:
+      DATABASE_URL: postgres://pulse:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/pulse
+      ELASTICSEARCH_URL: http://search:9200
+      DATA_DIR: /app/.data
+    volumes: ["exports:/app/.data"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      search: { condition: service_healthy }
+  db:
+    image: postgres:18.1
+    environment:
+      POSTGRES_USER: pulse
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: pulse
+    volumes: ["pgdata:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pulse -d pulse"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  search:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.19.26
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    volumes: ["esdata:/usr/share/elasticsearch/data"]
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl -fsS http://localhost:9200/_cluster/health?wait_for_status=yellow",
+        ]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+volumes:
+  pgdata:
+  esdata:
+  exports:

@@ -1,0 +1,47 @@
+{
+  "generatedAt": "2026-12-14T09:04:16.773Z",
+  "runtime": "v26.13.1",
+  "database": "SQLite demo",
+  "rows": 100000,
+  "hardware": {
+    "platform": "win32",
+    "cpu": "Intel(R) Core(TM) Ultra 5 125H",
+    "memoryGB": 15.7
+  },
+  "note": "In-process query benchmark, not HTTP RPS or browser rendering. Cold means app cache cleared; OS/DB cache is not flushed.",
+  "cold": {
+    "iterations": 30,
+    "concurrency": 1,
+    "p50": 117.42569999999978,
+    "p95": 134.10429999999997,
+    "p99": 139.08020000000033,
+    "queriesPerSecond": 8.412905160955562
+  },
+  "warm": {
+    "iterations": 30,
+    "concurrency": 1,
+    "p50": 0.0974000000005617,
+    "p95": 0.3827999999994063,
+    "p99": 0.44790000000102737,
+    "queriesPerSecond": 7107.4889241626615
+  },
+  "memory": {
+    "rss": 101511168,
+    "heapTotal": 32104448,
+    "heapUsed": 24683880,
+    "external": 6380666,
+    "arrayBuffers": 144051
+  },
+  "cpu": {
+    "user": 4312000,
+    "system": 6968000
+  },
+  "plans": [
+    {
+      "id": 5,
+      "parent": 0,
+      "notused": 49,
+      "detail": "SEARCH logs USING INDEX logs_level_date (level=? AND created_at>? AND created_at<?)"
+    }
+  ]
+}
